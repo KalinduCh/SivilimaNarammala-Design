@@ -1,7 +1,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Construction, LayoutPanelLeft, PanelsTopLeft, Grid3x3 } from 'lucide-react';
+import { Construction, LayoutPanelLeft, PanelsTopLeft, Grid3x3, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 
 export default function Home() {
@@ -25,7 +25,7 @@ export default function Home() {
           </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
           {/* Suspended Ceiling Card */}
           <Link href="/ceiling">
             <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 cursor-pointer h-full flex flex-col">
@@ -35,8 +35,8 @@ export default function Home() {
                     <PanelsTopLeft className="w-8 h-8 text-primary" />
                   </div>
                   <div>
-                    <CardTitle>Suspended Ceiling</CardTitle>
-                    <CardDescription>For 2x2 grid ceiling projects.</CardDescription>
+                    <CardTitle className="text-lg">Suspended Ceiling</CardTitle>
+                    <CardDescription className="text-xs">2x2 grid ceiling projects.</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -44,8 +44,8 @@ export default function Home() {
                 <div className="aspect-video relative rounded-md overflow-hidden">
                   <Image src="https://picsum.photos/seed/ceiling/600/400" alt="Suspended Ceiling" fill className="object-cover" data-ai-hint="2x2 ceiling" />
                 </div>
-                <p className="text-sm text-muted-foreground mt-4">
-                  Estimate panels, tees, wires, and costs for your suspended ceiling. Perfect for renovations and new constructions.
+                <p className="text-xs text-muted-foreground mt-4">
+                  Estimate panels, tees, wires, and costs. Perfect for renovations.
                 </p>
               </CardContent>
             </Card>
@@ -60,8 +60,8 @@ export default function Home() {
                     <Grid3x3 className="w-8 h-8 text-primary" />
                   </div>
                   <div>
-                    <CardTitle>Panel Ceiling Designer</CardTitle>
-                    <CardDescription>For PVC panel ceilings.</CardDescription>
+                    <CardTitle className="text-lg">Panel Ceiling</CardTitle>
+                    <CardDescription className="text-xs">PVC panel ceilings.</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -69,8 +69,8 @@ export default function Home() {
                 <div className="aspect-video relative rounded-md overflow-hidden">
                   <Image src="https://picsum.photos/seed/pvc/600/400" alt="PVC Panel Ceiling" fill className="object-cover" data-ai-hint="PVC ceiling panel" />
                 </div>
-                <p className="text-sm text-muted-foreground mt-4">
-                  Calculate materials for modern PVC i-Panel ceilings, including the GI framework, screws, and finishing accessories.
+                <p className="text-xs text-muted-foreground mt-4">
+                  Calculate materials for PVC i-Panel ceilings and GI framework.
                 </p>
               </CardContent>
             </Card>
@@ -85,8 +85,8 @@ export default function Home() {
                     <LayoutPanelLeft className="w-8 h-8 text-primary" />
                   </div>
                   <div>
-                    <CardTitle>Wall Panel Designer</CardTitle>
-                    <CardDescription>For modern TV and feature walls.</CardDescription>
+                    <CardTitle className="text-lg">Wall Designer</CardTitle>
+                    <CardDescription className="text-xs">TV and feature walls.</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -94,8 +94,33 @@ export default function Home() {
                 <div className="aspect-video relative rounded-md overflow-hidden">
                    <Image src="https://picsum.photos/seed/wall/600/400" alt="Modern Wall Design" fill className="object-cover" data-ai-hint="wall panel interior" />
                 </div>
-                <p className="text-sm text-muted-foreground mt-4">
-                  Design and visualize your feature wall with fluted panels, stickers, and LED strips. Calculate materials and costs in real-time.
+                <p className="text-xs text-muted-foreground mt-4">
+                  Design and visualize feature walls with fluted panels and LEDs.
+                </p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          {/* CrypticClear Utility Card */}
+          <Link href="/cryptic-clear">
+            <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 border-accent/20 cursor-pointer h-full flex flex-col">
+              <CardHeader>
+                 <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-lg bg-accent/10">
+                    <ShieldCheck className="w-8 h-8 text-accent" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg">CrypticClear</CardTitle>
+                    <CardDescription className="text-xs">Prices & Cheque Writer.</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="flex-grow">
+                <div className="aspect-video relative rounded-md overflow-hidden bg-accent/5 flex items-center justify-center">
+                   <ShieldCheck className="w-16 h-16 text-accent/20" />
+                </div>
+                <p className="text-xs text-muted-foreground mt-4">
+                  Secret price codewords, profit margin tools, and LKR cheque writer.
                 </p>
               </CardContent>
             </Card>
