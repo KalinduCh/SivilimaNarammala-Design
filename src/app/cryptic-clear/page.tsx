@@ -30,7 +30,7 @@ export default function CrypticClearPage() {
           </Link>
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-accent" />
-            <h1 className="text-lg font-bold text-slate-900">CrypticClear</h1>
+            <h1 className="text-lg font-bold text-slate-900">Price Codes</h1>
           </div>
         </div>
         <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
