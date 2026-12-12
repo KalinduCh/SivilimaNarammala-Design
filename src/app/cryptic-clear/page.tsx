@@ -1,10 +1,8 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ShieldCheck, Settings, Hash, FileText, Calculator, HelpCircle, Lock } from 'lucide-react';
+import { ShieldCheck, Settings, Hash, FileText, Lock, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import CodewordConfig from '@/components/cryptic-clear/codeword-config';
@@ -24,61 +22,53 @@ export default function CrypticClearPage() {
   if (!isClient) return null;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <header className="border-b sticky top-0 bg-background/95 backdrop-blur z-20">
-        <div className="container mx-auto flex items-center justify-between p-4">
-          <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <ShieldCheck className="w-6 h-6 text-accent" />
-            <h1 className="text-xl font-bold font-headline text-foreground tracking-tight">
-              Cryptic<span className="text-accent">Clear</span>
-            </h1>
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <header className="bg-white border-b px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+        <div className="flex items-center gap-4">
+          <Link href="/" className="p-2 -ml-2 rounded-full hover:bg-slate-100 transition-colors">
+            <ArrowLeft className="w-5 h-5 text-slate-600" />
           </Link>
-          <div className="hidden sm:flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            <Lock className="w-3 h-3" /> Secure Offline Utility
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-accent" />
+            <h1 className="text-lg font-bold text-slate-900">CrypticClear</h1>
           </div>
+        </div>
+        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+          <Lock className="w-3 h-3" /> Secure Offline
         </div>
       </header>
 
-      <main className="flex-grow container mx-auto p-4 md:p-8 max-w-5xl">
-        <div className="mb-8 space-y-2">
-          <h2 className="text-3xl font-black font-headline tracking-tighter uppercase italic">Retail Operations Toolkit</h2>
-          <p className="text-muted-foreground text-sm max-w-2xl">
-            Securely encode cost prices, calculate retail margins, and generate formal LKR cheque wording for your daily business operations.
-          </p>
+      <main className="max-w-4xl mx-auto p-6">
+        <div className="mb-8">
+          <h2 className="text-3xl font-black font-headline text-slate-900 tracking-tight">Retail Utilities</h2>
+          <p className="text-slate-500 text-sm mt-1">Encode prices and generate LKR cheque words securely.</p>
         </div>
 
         {!codeword && (
-          <Alert className="mb-8 border-accent/50 bg-accent/5">
-            <HelpCircle className="h-4 w-4 text-accent" />
-            <AlertTitle>Setup Required</AlertTitle>
-            <AlertDescription>
-              Please set your secret 10-letter codeword in the settings tab to enable price encoding and decoding.
+          <Alert className="mb-8 border-accent/30 bg-orange-50">
+            <AlertTitle className="text-accent font-bold">Setup Required</AlertTitle>
+            <AlertDescription className="text-slate-600">
+              Please set your secret 10-letter codeword in settings to enable price encoding.
             </AlertDescription>
           </Alert>
         )}
 
         <Tabs defaultValue={codeword ? "pricing" : "settings"} className="space-y-6">
-          <TabsList className="grid w-full max-w-md grid-cols-3">
-            <TabsTrigger value="pricing" className="gap-2">
-              <Hash className="w-4 h-4" /> Pricing
-            </TabsTrigger>
-            <TabsTrigger value="cheque" className="gap-2">
-              <FileText className="w-4 h-4" /> Cheque
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="gap-2">
-              <Settings className="w-4 h-4" /> Settings
-            </TabsTrigger>
+          <TabsList className="grid w-full max-w-md grid-cols-3 bg-white border p-1 h-12 rounded-xl">
+            <TabsTrigger value="pricing" className="rounded-lg data-[state=active]:shadow-sm">Pricing</TabsTrigger>
+            <TabsTrigger value="cheque" className="rounded-lg data-[state=active]:shadow-sm">Cheque</TabsTrigger>
+            <TabsTrigger value="settings" className="rounded-lg data-[state=active]:shadow-sm">Settings</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="pricing" className="space-y-6">
+          <TabsContent value="pricing">
             <PriceLogic codeword={codeword} />
           </TabsContent>
 
-          <TabsContent value="cheque" className="space-y-6">
+          <TabsContent value="cheque">
             <ChequeLogic />
           </TabsContent>
 
-          <TabsContent value="settings" className="space-y-6">
+          <TabsContent value="settings">
             <CodewordConfig codeword={codeword} onSave={(word) => {
               setCodeword(word);
               localStorage.setItem('cryptic_codeword', word);
@@ -86,17 +76,6 @@ export default function CrypticClearPage() {
           </TabsContent>
         </Tabs>
       </main>
-
-      <footer className="py-8 border-t bg-muted/20 mt-auto">
-        <div className="container flex flex-col items-center justify-center gap-2 text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-            <ShieldCheck className="w-3 h-3" /> Data is stored locally and never leaves your device.
-          </p>
-          <p className="text-[10px] text-muted-foreground">
-            &copy; {new Date().getFullYear()} DesignPro CrypticClear Utility
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

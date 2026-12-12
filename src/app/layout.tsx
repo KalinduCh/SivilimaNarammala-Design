@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import BottomNav from '@/components/bottom-nav';
 
 export const metadata: Metadata = {
-  title: 'DesignPro Mobile',
-  description: 'Your premium interior design toolkit.',
+  title: 'DesignPro | Interior Toolkit',
+  description: 'Premium calculation and design toolkit for modern interiors.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -33,17 +32,9 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></link>
-        <script dangerouslySetInnerHTML={{ __html: `
-          if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function() {
-              navigator.serviceWorker.register('/sw.js');
-            });
-          }
-        `}} />
       </head>
-      <body className="font-body antialiased bg-background text-foreground pb-20" suppressHydrationWarning>
+      <body className="font-body">
         {children}
-        <BottomNav />
         <Toaster />
       </body>
     </html>

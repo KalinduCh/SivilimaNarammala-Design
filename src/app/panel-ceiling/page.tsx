@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Grid3x3 } from 'lucide-react';
+import { Grid3x3, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import type { PanelCeilingCalculationResults } from '@/types';
 import PanelCeilingForm from '@/components/panel-ceiling-form';
@@ -61,25 +61,21 @@ export default function PanelCeilingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <header className="border-b sticky top-0 bg-background/95 backdrop-blur z-20">
-        <div className="container mx-auto flex items-center justify-between p-4">
-           <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <Grid3x3 className="w-6 h-6 mr-2 text-primary" />
-            <h1 className="text-lg font-bold font-headline text-foreground tracking-tight">
-              Panel Designer
-            </h1>
-          </Link>
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <header className="bg-white border-b px-6 py-4 flex items-center gap-4 sticky top-0 z-20">
+        <Link href="/" className="p-2 -ml-2 rounded-full hover:bg-slate-100 transition-colors">
+          <ArrowLeft className="w-5 h-5 text-slate-600" />
+        </Link>
+        <div className="flex items-center gap-2">
+          <Grid3x3 className="w-5 h-5 text-green-600" />
+          <h1 className="text-lg font-bold text-slate-900">PVC Ceiling</h1>
         </div>
       </header>
-      <main className="flex-grow container mx-auto px-4 py-6 md:p-8">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl md:text-5xl font-black font-headline text-foreground tracking-tighter uppercase italic">
-            PVC Ceiling Calc
-          </h2>
-          <p className="text-sm text-muted-foreground mt-2 max-w-xl mx-auto font-medium">
-            Professional material & cost estimation for standard PVC panel ceilings.
-          </p>
+
+      <main className="max-w-5xl mx-auto p-6">
+        <div className="mb-8">
+          <h2 className="text-3xl font-black font-headline text-slate-900 tracking-tight">Standard Panel Calc</h2>
+          <p className="text-slate-500 text-sm mt-1">Professional material estimation for flat ceilings.</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -91,16 +87,6 @@ export default function PanelCeilingPage() {
           </div>
         </div>
       </main>
-       <footer className="py-8 border-t mt-12 bg-muted/20">
-        <div className="container flex flex-col items-center justify-center gap-2">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            DesignPro Interior Toolkit
-          </p>
-          <p className="text-[10px] text-muted-foreground">
-            &copy; {new Date().getFullYear()} Kalindu Athapaththu
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }
