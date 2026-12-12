@@ -1,25 +1,151 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ShieldCheck, Settings, Hash, FileText, Lock, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, Lock, ArrowLeft, Store, KeyRound, LogOut, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import CodewordConfig from '@/components/cryptic-clear/codeword-config';
 import PriceLogic from '@/components/cryptic-clear/price-logic';
 import ChequeLogic from '@/components/cryptic-clear/cheque-logic';
+import { toast } from '@/hooks/use-toast';
+
+const SHOPS = {
+  'Narammala': 'Sivilima1961',
+  'Galgamuwa': 'Galgamuwa321'
+} as const;
+
+type ShopKey = keyof typeof SHOPS;
 
 export default function CrypticClearPage() {
   const [codeword, setCodeword] = useState<string>('');
   const [isClient, setIsClient] = useState(false);
+  const [authenticatedShop, setAuthenticatedShop] = useState<ShopKey | null>(null);
+  const [selectedShop, setSelectedShop] = useState<ShopKey | null>(null);
+  const [password, setPassword] = useState('');
 
   useEffect(() => {
     setIsClient(true);
-    const saved = localStorage.getItem('cryptic_codeword');
-    if (saved) setCodeword(saved);
+    const savedWord = localStorage.getItem('cryptic_codeword');
+    const savedShop = sessionStorage.getItem('active_shop') as ShopKey;
+    
+    if (savedWord) setCodeword(savedWord);
+    if (savedShop && SHOPS[savedShop]) setAuthenticatedShop(savedShop);
   }, []);
 
   if (!isClient) return null;
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedShop) return;
+
+    if (password === SHOPS[selectedShop]) {
+      setAuthenticatedShop(selectedShop);
+      sessionStorage.setItem('active_shop', selectedShop);
+      toast({
+        title: "Access Granted",
+        description: `Welcome to ${selectedShop} Price Codes.`,
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Invalid Password",
+        description: "Please check your password and try again.",
+      });
+    }
+  };
+
+  const handleLogout = () => {
+    setAuthenticatedShop(null);
+    setSelectedShop(null);
+    setPassword('');
+    sessionStorage.removeItem('active_shop');
+  };
+
+  // Login Screen
+  if (!authenticatedShop) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-6">
+        <div className="w-full max-w-sm space-y-6">
+          <div className="text-center space-y-2">
+            <div className="bg-primary/10 w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-4">
+              <ShieldCheck className="w-8 h-8 text-primary" />
+            </div>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Price Codes</h1>
+            <p className="text-slate-500 text-sm">Select your shop to continue</p>
+          </div>
+
+          {!selectedShop ? (
+            <div className="grid gap-3">
+              {(Object.keys(SHOPS) as ShopKey[]).map((shop) => (
+                <Card 
+                  key={shop} 
+                  className="cursor-pointer hover:border-primary/50 transition-all active:scale-[0.98] group"
+                  onClick={() => setSelectedShop(shop)}
+                >
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-slate-50 rounded-xl group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                        <Store className="w-5 h-5" />
+                      </div>
+                      <span className="font-bold text-slate-800">{shop}</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-300" />
+                  </CardContent>
+                </Card>
+              ))}
+              <Link href="/" className="flex items-center justify-center gap-2 text-xs font-bold text-slate-400 mt-4 hover:text-primary transition-colors">
+                <ArrowLeft className="w-3 h-3" /> Back to Home
+              </Link>
+            </div>
+          ) : (
+            <Card className="border-none shadow-xl">
+              <form onSubmit={handleLogin}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center gap-2 text-primary text-xs font-bold uppercase tracking-widest mb-1">
+                    <Store className="w-3 h-3" /> {selectedShop}
+                  </div>
+                  <CardTitle>Enter Password</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Security Password</Label>
+                    <div className="relative">
+                      <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                      <Input 
+                        id="password"
+                        type="password" 
+                        placeholder="••••••••" 
+                        className="pl-10 h-12 text-lg"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoFocus
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="flex flex-col gap-3">
+                  <Button type="submit" className="w-full h-12 text-lg font-bold">Verify Access</Button>
+                  <Button 
+                    type="button" 
+                    variant="ghost" 
+                    onClick={() => setSelectedShop(null)}
+                    className="w-full text-slate-400 text-xs font-bold uppercase tracking-widest"
+                  >
+                    Change Shop
+                  </Button>
+                </CardFooter>
+              </form>
+            </Card>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
@@ -28,25 +154,28 @@ export default function CrypticClearPage() {
           <Link href="/" className="p-2 -ml-2 rounded-full hover:bg-slate-100 transition-colors">
             <ArrowLeft className="w-5 h-5 text-slate-600" />
           </Link>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-accent" />
-            <h1 className="text-lg font-bold text-slate-900">Price Codes</h1>
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-primary" />
+              <h1 className="text-lg font-bold text-slate-900 tracking-tight">Price Codes</h1>
+            </div>
+            <span className="text-[10px] font-bold text-primary uppercase tracking-widest">{authenticatedShop}</span>
           </div>
         </div>
-        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-          <Lock className="w-3 h-3" /> Secure Offline
-        </div>
+        <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout">
+          <LogOut className="w-4 h-4 text-slate-400" />
+        </Button>
       </header>
 
-      <main className="max-w-4xl mx-auto p-6">
+      <main className="max-w-4xl mx-auto p-6 pb-12">
         <div className="mb-8">
           <h2 className="text-3xl font-black font-headline text-slate-900 tracking-tight">Retail Utilities</h2>
-          <p className="text-slate-500 text-sm mt-1">Encode prices and generate LKR cheque words securely.</p>
+          <p className="text-slate-500 text-sm mt-1">Secure pricing and cheque tools for {authenticatedShop}.</p>
         </div>
 
         {!codeword && (
-          <Alert className="mb-8 border-accent/30 bg-orange-50">
-            <AlertTitle className="text-accent font-bold">Setup Required</AlertTitle>
+          <Alert className="mb-8 border-primary/30 bg-blue-50">
+            <AlertTitle className="text-primary font-bold">Setup Required</AlertTitle>
             <AlertDescription className="text-slate-600">
               Please set your secret 10-letter codeword in settings to enable price encoding.
             </AlertDescription>
@@ -60,15 +189,15 @@ export default function CrypticClearPage() {
             <TabsTrigger value="settings" className="rounded-lg data-[state=active]:shadow-sm">Settings</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="pricing">
+          <TabsContent value="pricing" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <PriceLogic codeword={codeword} />
           </TabsContent>
 
-          <TabsContent value="cheque">
+          <TabsContent value="cheque" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <ChequeLogic />
           </TabsContent>
 
-          <TabsContent value="settings">
+          <TabsContent value="settings" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <CodewordConfig codeword={codeword} onSave={(word) => {
               setCodeword(word);
               localStorage.setItem('cryptic_codeword', word);
