@@ -44,6 +44,7 @@ export default function Home() {
                 height={80} 
                 className="object-contain"
                 priority
+                unoptimized
                />
             </div>
             <div className="text-center sm:text-left space-y-2">
