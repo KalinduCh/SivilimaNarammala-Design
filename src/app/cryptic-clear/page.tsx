@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ShieldCheck, Lock, ArrowLeft, Store, KeyRound, LogOut, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -28,13 +28,17 @@ export default function CrypticClearPage() {
   const [selectedShop, setSelectedShop] = useState<ShopKey | null>(null);
   const [password, setPassword] = useState('');
 
+  const getCodewordKey = (shop: string) => `cryptic_codeword_${shop.toLowerCase()}`;
+
   useEffect(() => {
     setIsClient(true);
-    const savedWord = localStorage.getItem('cryptic_codeword');
     const savedShop = sessionStorage.getItem('active_shop') as ShopKey;
     
-    if (savedWord) setCodeword(savedWord);
-    if (savedShop && SHOPS[savedShop]) setAuthenticatedShop(savedShop);
+    if (savedShop && SHOPS[savedShop]) {
+      setAuthenticatedShop(savedShop);
+      const savedWord = localStorage.getItem(getCodewordKey(savedShop));
+      if (savedWord) setCodeword(savedWord);
+    }
   }, []);
 
   if (!isClient) return null;
@@ -46,6 +50,11 @@ export default function CrypticClearPage() {
     if (password === SHOPS[selectedShop]) {
       setAuthenticatedShop(selectedShop);
       sessionStorage.setItem('active_shop', selectedShop);
+      
+      // Load shop-specific codeword
+      const savedWord = localStorage.getItem(getCodewordKey(selectedShop));
+      setCodeword(savedWord || '');
+      
       toast({
         title: "Access Granted",
         description: `Welcome to ${selectedShop} Price Codes.`,
@@ -63,7 +72,14 @@ export default function CrypticClearPage() {
     setAuthenticatedShop(null);
     setSelectedShop(null);
     setPassword('');
+    setCodeword('');
     sessionStorage.removeItem('active_shop');
+  };
+
+  const handleSaveCodeword = (word: string) => {
+    if (!authenticatedShop) return;
+    setCodeword(word);
+    localStorage.setItem(getCodewordKey(authenticatedShop), word);
   };
 
   // Login Screen
@@ -177,7 +193,7 @@ export default function CrypticClearPage() {
           <Alert className="mb-8 border-primary/30 bg-blue-50">
             <AlertTitle className="text-primary font-bold">Setup Required</AlertTitle>
             <AlertDescription className="text-slate-600">
-              Please set your secret 10-letter codeword in settings to enable price encoding.
+              Please set the secret 10-letter codeword for <strong>{authenticatedShop}</strong> in settings to enable price encoding.
             </AlertDescription>
           </Alert>
         )}
@@ -198,10 +214,10 @@ export default function CrypticClearPage() {
           </TabsContent>
 
           <TabsContent value="settings" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <CodewordConfig codeword={codeword} onSave={(word) => {
-              setCodeword(word);
-              localStorage.setItem('cryptic_codeword', word);
-            }} />
+            <CodewordConfig 
+              codeword={codeword} 
+              onSave={handleSaveCodeword} 
+            />
           </TabsContent>
         </Tabs>
       </main>
