@@ -38,10 +38,10 @@ export default function Home() {
           <CardContent className="p-8 flex flex-col sm:flex-row items-center gap-6 relative z-10">
             <div className="bg-white p-4 rounded-2xl shadow-lg shrink-0">
                <Image 
-                src="https://i.postimg.cc/8Q9Z5bS.png" 
+                src="https://i.postimg.cc/50DtdqRx/Sivilima-Narammala-blue.png" 
                 alt="Sivilima Logo" 
-                width={80} 
-                height={80} 
+                width={120} 
+                height={60} 
                 className="object-contain"
                 priority
                 unoptimized
