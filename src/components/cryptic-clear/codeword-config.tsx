@@ -6,15 +6,17 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Key, Save, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Key, Save, AlertCircle, CheckCircle2, Share2, Copy } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { toast } from '@/hooks/use-toast';
 
 interface CodewordConfigProps {
   codeword: string;
   onSave: (word: string) => void;
+  shopName: string;
 }
 
-export default function CodewordConfig({ codeword, onSave }: CodewordConfigProps) {
+export default function CodewordConfig({ codeword, onSave, shopName }: CodewordConfigProps) {
   const [input, setInput] = useState(codeword);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -37,15 +39,25 @@ export default function CodewordConfig({ codeword, onSave }: CodewordConfigProps
     setTimeout(() => setSuccess(false), 3000);
   };
 
+  const handleCopyLink = () => {
+    const baseUrl = window.location.origin + window.location.pathname;
+    const syncUrl = `${baseUrl}?shop=${encodeURIComponent(shopName)}&sync=${encodeURIComponent(codeword)}`;
+    
+    navigator.clipboard.writeText(syncUrl);
+    toast({
+      title: "Sync Link Copied",
+      description: "Send this link to teammates to sync this codeword.",
+    });
+  };
+
   return (
     <Card className="border-accent/20">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Key className="w-5 h-5 text-accent" />
-          Secret Codeword
+          Mapping Settings
         </CardTitle>
         <CardDescription>
-          This 10-letter word defines your price encoding system.
           Example: <code>MONEYTALKS</code> (M=0, O=1, N=2, E=3, Y=4, T=5, A=6, L=7, K=8, S=9)
         </CardDescription>
       </CardHeader>
@@ -73,7 +85,7 @@ export default function CodewordConfig({ codeword, onSave }: CodewordConfigProps
           <Alert className="border-green-500 bg-green-50">
             <CheckCircle2 className="h-4 w-4 text-green-500" />
             <AlertTitle className="text-green-700">Success</AlertTitle>
-            <AlertDescription className="text-green-600">Master codeword updated successfully.</AlertDescription>
+            <AlertDescription className="text-green-600">Codeword updated successfully.</AlertDescription>
           </Alert>
         )}
 
@@ -91,10 +103,20 @@ export default function CodewordConfig({ codeword, onSave }: CodewordConfigProps
           </div>
         </div>
       </CardContent>
-      <CardFooter>
-        <Button onClick={validateAndSave} className="w-full gap-2 bg-accent hover:bg-accent/90 text-white">
+      <CardFooter className="flex flex-col gap-3">
+        <Button onClick={validateAndSave} className="w-full gap-2 bg-accent hover:bg-accent/90 text-white h-12 text-base font-bold">
           <Save className="w-4 h-4" /> Update Mapping
         </Button>
+        
+        {codeword && (
+          <Button variant="outline" onClick={handleCopyLink} className="w-full gap-2 h-12 text-slate-600">
+            <Share2 className="w-4 h-4" /> Share Sync Link
+          </Button>
+        )}
+        
+        <p className="text-[10px] text-center text-muted-foreground uppercase font-bold tracking-wider px-4">
+          Share the sync link to update the codeword for other users automatically.
+        </p>
       </CardFooter>
     </Card>
   );

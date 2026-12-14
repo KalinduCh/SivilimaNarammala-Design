@@ -1,9 +1,10 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { ShieldCheck, Store, KeyRound, LogOut, ChevronRight, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
@@ -14,7 +15,6 @@ import CodewordConfig from '@/components/cryptic-clear/codeword-config';
 import PriceLogic from '@/components/cryptic-clear/price-logic';
 import ChequeLogic from '@/components/cryptic-clear/cheque-logic';
 import { toast } from '@/hooks/use-toast';
-import { getShopCodeword, setShopCodeword } from '@/app/actions/shop-actions';
 
 const SHOPS = {
   'Narammala': 'Sivilima1961',
@@ -23,29 +23,42 @@ const SHOPS = {
 
 type ShopKey = keyof typeof SHOPS;
 
-export default function CrypticClearPage() {
+function CrypticClearContent() {
   const [codeword, setCodeword] = useState<string>('');
   const [isClient, setIsClient] = useState(false);
   const [authenticatedShop, setAuthenticatedShop] = useState<ShopKey | null>(null);
   const [selectedShop, setSelectedShop] = useState<ShopKey | null>(null);
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   useEffect(() => {
     setIsClient(true);
     const savedShop = sessionStorage.getItem('active_shop') as ShopKey;
     
+    // 1. Handle URL Sync
+    const syncWord = searchParams.get('sync');
+    const syncShop = searchParams.get('shop') as ShopKey;
+
+    if (syncWord && syncShop && SHOPS[syncShop]) {
+      localStorage.setItem(`codeword_${syncShop.toLowerCase()}`, syncWord.toUpperCase());
+      toast({
+        title: "Sync Link Detected",
+        description: `Codeword for ${syncShop} has been updated.`,
+      });
+      // Clear the URL params
+      router.replace('/cryptic-clear');
+    }
+
+    // 2. Load Local state
     if (savedShop && SHOPS[savedShop]) {
       setAuthenticatedShop(savedShop);
-      // Fetch codeword from server to ensure sync with other users
-      refreshCodeword(savedShop);
+      const savedWord = localStorage.getItem(`codeword_${savedShop.toLowerCase()}`);
+      setCodeword(savedWord || '');
     }
-  }, []);
-
-  const refreshCodeword = async (shop: ShopKey) => {
-    const serverWord = await getShopCodeword(shop);
-    setCodeword(serverWord || '');
-  };
+  }, [searchParams, router]);
 
   if (!isClient) return null;
 
@@ -58,8 +71,9 @@ export default function CrypticClearPage() {
       setAuthenticatedShop(selectedShop);
       sessionStorage.setItem('active_shop', selectedShop);
       
-      // Load shop-specific codeword from server
-      await refreshCodeword(selectedShop);
+      const savedWord = localStorage.getItem(`codeword_${selectedShop.toLowerCase()}`);
+      setCodeword(savedWord || '');
+      
       setIsLoading(false);
       
       toast({
@@ -83,25 +97,16 @@ export default function CrypticClearPage() {
     sessionStorage.removeItem('active_shop');
   };
 
-  const handleSaveCodeword = async (word: string) => {
+  const handleSaveCodeword = (word: string) => {
     if (!authenticatedShop) return;
-    const res = await setShopCodeword(authenticatedShop, word);
-    if (res.success) {
-      setCodeword(word);
-      toast({
-        title: "Shared Sync Success",
-        description: `Master code updated for all ${authenticatedShop} users.`,
-      });
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Sync Error",
-        description: "Failed to update shared codeword.",
-      });
-    }
+    localStorage.setItem(`codeword_${authenticatedShop.toLowerCase()}`, word);
+    setCodeword(word);
+    toast({
+      title: "Codeword Saved",
+      description: "Local mapping updated. Use 'Share Link' to sync with others.",
+    });
   };
 
-  // Login Screen
   if (!authenticatedShop) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-6">
@@ -165,7 +170,7 @@ export default function CrypticClearPage() {
                 </CardContent>
                 <CardFooter className="flex flex-col gap-3">
                   <Button type="submit" disabled={isLoading} className="w-full h-12 text-lg font-bold">
-                    {isLoading ? "Syncing..." : "Verify Access"}
+                    {isLoading ? "Verifying..." : "Verify Access"}
                   </Button>
                   <Button 
                     type="button" 
@@ -207,14 +212,14 @@ export default function CrypticClearPage() {
       <main className="max-w-4xl mx-auto p-6 pb-12">
         <div className="mb-8">
           <h2 className="text-3xl font-black font-headline text-slate-900 tracking-tight">Retail Utilities</h2>
-          <p className="text-slate-500 text-sm mt-1">Shared pricing and cheque tools for {authenticatedShop}.</p>
+          <p className="text-slate-500 text-sm mt-1">Pricing and cheque tools for {authenticatedShop}.</p>
         </div>
 
         {!codeword && (
           <Alert className="mb-8 border-primary/30 bg-blue-50">
-            <AlertTitle className="text-primary font-bold">Setup Required</AlertTitle>
+            <AlertTitle className="text-primary font-bold">Codeword Missing</AlertTitle>
             <AlertDescription className="text-slate-600">
-              Set the secret 10-letter codeword for <strong>{authenticatedShop}</strong> to sync it across all users.
+              Set your 10-letter codeword in **Settings** or ask a teammate for a **Sync Link**.
             </AlertDescription>
           </Alert>
         )}
@@ -238,10 +243,19 @@ export default function CrypticClearPage() {
             <CodewordConfig 
               codeword={codeword} 
               onSave={handleSaveCodeword} 
+              shopName={authenticatedShop}
             />
           </TabsContent>
         </Tabs>
       </main>
     </div>
+  );
+}
+
+export default function CrypticClearPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading tools...</div>}>
+      <CrypticClearContent />
+    </Suspense>
   );
 }
