@@ -1,21 +1,25 @@
+
 {
-  "name": "DesignPro Mobile",
+  "name": "DesignPro Sivilima",
   "short_name": "DesignPro",
-  "description": "Premium Interior Design & Material Toolkit",
+  "description": "Sivilima Narammala Interior Toolkit",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#A855F7",
+  "background_color": "#F8FAFC",
+  "theme_color": "#221D87",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "https://picsum.photos/seed/dp1/192/192",
+      "src": "https://i.postimg.cc/50DtdqRx/Sivilima-Narammala-blue.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "https://picsum.photos/seed/dp2/512/512",
+      "src": "https://i.postimg.cc/50DtdqRx/Sivilima-Narammala-blue.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

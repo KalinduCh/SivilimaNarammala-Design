@@ -42,7 +42,7 @@ export default function ChequeLogic() {
                 placeholder="0.00" 
                 value={amount} 
                 onChange={(e) => setAmount(e.target.value)} 
-                className="pl-12 text-2xl font-black h-14 border-accent/20 focus:ring-accent"
+                className="pr-4 pl-12 text-2xl font-black h-14 border-accent/20 focus:ring-accent text-right"
               />
             </div>
           </div>
