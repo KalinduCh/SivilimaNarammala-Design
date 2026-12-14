@@ -5,7 +5,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Percent, ArrowRightLeft, TrendingUp, DollarSign, Calculator, Tag } from 'lucide-react';
+import { Percent, ArrowRightLeft, TrendingUp, Calculator } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 interface PriceLogicProps {
@@ -59,7 +59,7 @@ export default function PriceLogic({ codeword }: PriceLogicProps) {
     return res;
   }, [codeword, priceToEncode]);
 
-  // Handle Cost Change
+  // Handle Cost Change (Adjustable Placeholder)
   const handleCostChange = (val: number) => {
     setCostPrice(val);
     if (val > 0) {
@@ -67,7 +67,7 @@ export default function PriceLogic({ codeword }: PriceLogicProps) {
     }
   };
 
-  // Handle Selling Change
+  // Handle Selling Change (Adjustable Placeholder)
   const handleSellingChange = (val: number) => {
     setSellingPrice(val);
     if (val > costPrice && costPrice > 0) {
@@ -147,49 +147,43 @@ export default function PriceLogic({ codeword }: PriceLogicProps) {
         <CardContent className="space-y-6 pt-6">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground">Cost Price</Label>
-              <div className="relative">
-                <Input 
-                  type="number" 
-                  value={costPrice || ''} 
-                  onChange={(e) => handleCostChange(+e.target.value)} 
-                  placeholder="Cost" 
-                  className="font-bold text-lg border-primary/20 bg-muted/20"
-                />
-              </div>
+              <Label className="text-[10px] font-bold uppercase text-muted-foreground">Cost Price (LKR)</Label>
+              <Input 
+                type="number" 
+                value={costPrice || ''} 
+                onChange={(e) => handleCostChange(+e.target.value)} 
+                placeholder="0" 
+                className="font-bold text-lg border-primary/20 bg-muted/10 h-12"
+              />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground">Selling Price</Label>
-              <div className="relative">
-                <Input 
-                  type="number" 
-                  value={sellingPrice || ''} 
-                  onChange={(e) => handleSellingChange(+e.target.value)} 
-                  placeholder="Selling" 
-                  className="font-bold text-lg border-accent/20 focus:ring-accent"
-                />
-              </div>
+              <Label className="text-[10px] font-bold uppercase text-muted-foreground">Selling Price (LKR)</Label>
+              <Input 
+                type="number" 
+                value={sellingPrice || ''} 
+                onChange={(e) => handleSellingChange(+e.target.value)} 
+                placeholder="0" 
+                className="font-bold text-lg border-accent/20 focus:ring-accent h-12"
+              />
             </div>
           </div>
 
           <div className="space-y-3">
             <Label className="text-[10px] font-bold uppercase text-muted-foreground flex items-center gap-2">
-              <Calculator className="w-3 h-3" /> Standard Profit Tiers
+              <Calculator className="w-3 h-3" /> Quick Profit Tiers
             </Label>
             <div className="grid grid-cols-5 gap-2">
-              {instantMargins.map((m) => {
-                const price = costPrice > 0 ? Math.round(costPrice / (1 - (m / 100))) : 0;
-                return (
-                  <button 
-                    key={m} 
-                    onClick={() => handleMarginChange(m)}
-                    className={`flex flex-col items-center justify-center p-2 rounded-lg border transition-all ${targetMargin === m ? 'bg-primary text-white border-primary shadow-sm' : 'bg-white border-slate-200 hover:border-primary/50'}`}
-                  >
-                    <span className="text-[10px] font-bold">{m}%</span>
-                    <span className="text-[8px] opacity-60">Tier</span>
-                  </button>
-                );
-              })}
+              {instantMargins.map((m) => (
+                <button 
+                  key={m} 
+                  type="button"
+                  onClick={() => handleMarginChange(m)}
+                  className={`flex flex-col items-center justify-center p-2 rounded-lg border transition-all ${targetMargin === m ? 'bg-primary text-white border-primary shadow-sm' : 'bg-white border-slate-200 hover:border-primary/50'}`}
+                >
+                  <span className="text-[10px] font-bold">{m}%</span>
+                  <span className="text-[8px] opacity-60">Margin</span>
+                </button>
+              ))}
             </div>
           </div>
 
@@ -202,16 +196,16 @@ export default function PriceLogic({ codeword }: PriceLogicProps) {
                 </Label>
                 <div className="flex items-baseline gap-1">
                    <span className="text-xl font-black text-primary">{targetMargin}%</span>
-                   <span className="text-[8px] font-bold text-muted-foreground">MARGIN</span>
+                   <span className="text-[8px] font-bold text-muted-foreground uppercase">Margin</span>
                 </div>
              </div>
-             <Input 
+             <input 
                 type="range" 
                 min="1" 
                 max="80" 
                 value={targetMargin} 
                 onChange={(e) => handleMarginChange(+e.target.value)}
-                className="h-2 bg-primary/20 rounded-lg appearance-none cursor-pointer accent-primary" 
+                className="w-full h-2 bg-primary/20 rounded-lg appearance-none cursor-pointer accent-primary" 
              />
              
              <div className="p-5 bg-gradient-to-br from-primary to-blue-700 text-white rounded-xl shadow-lg flex justify-between items-center group overflow-hidden relative">

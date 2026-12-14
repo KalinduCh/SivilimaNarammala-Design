@@ -1,7 +1,8 @@
+
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { ShieldCheck, Lock, ArrowLeft, Store, KeyRound, LogOut, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ShieldCheck, Store, KeyRound, LogOut, ChevronRight, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -13,6 +14,7 @@ import CodewordConfig from '@/components/cryptic-clear/codeword-config';
 import PriceLogic from '@/components/cryptic-clear/price-logic';
 import ChequeLogic from '@/components/cryptic-clear/cheque-logic';
 import { toast } from '@/hooks/use-toast';
+import { getShopCodeword, setShopCodeword } from '@/app/actions/shop-actions';
 
 const SHOPS = {
   'Narammala': 'Sivilima1961',
@@ -27,8 +29,7 @@ export default function CrypticClearPage() {
   const [authenticatedShop, setAuthenticatedShop] = useState<ShopKey | null>(null);
   const [selectedShop, setSelectedShop] = useState<ShopKey | null>(null);
   const [password, setPassword] = useState('');
-
-  const getCodewordKey = (shop: string) => `cryptic_codeword_${shop.toLowerCase()}`;
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
@@ -36,24 +37,30 @@ export default function CrypticClearPage() {
     
     if (savedShop && SHOPS[savedShop]) {
       setAuthenticatedShop(savedShop);
-      const savedWord = localStorage.getItem(getCodewordKey(savedShop));
-      if (savedWord) setCodeword(savedWord);
+      // Fetch codeword from server to ensure sync with other users
+      refreshCodeword(savedShop);
     }
   }, []);
 
+  const refreshCodeword = async (shop: ShopKey) => {
+    const serverWord = await getShopCodeword(shop);
+    setCodeword(serverWord || '');
+  };
+
   if (!isClient) return null;
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedShop) return;
 
     if (password === SHOPS[selectedShop]) {
+      setIsLoading(true);
       setAuthenticatedShop(selectedShop);
       sessionStorage.setItem('active_shop', selectedShop);
       
-      // Load shop-specific codeword
-      const savedWord = localStorage.getItem(getCodewordKey(selectedShop));
-      setCodeword(savedWord || '');
+      // Load shop-specific codeword from server
+      await refreshCodeword(selectedShop);
+      setIsLoading(false);
       
       toast({
         title: "Access Granted",
@@ -76,10 +83,22 @@ export default function CrypticClearPage() {
     sessionStorage.removeItem('active_shop');
   };
 
-  const handleSaveCodeword = (word: string) => {
+  const handleSaveCodeword = async (word: string) => {
     if (!authenticatedShop) return;
-    setCodeword(word);
-    localStorage.setItem(getCodewordKey(authenticatedShop), word);
+    const res = await setShopCodeword(authenticatedShop, word);
+    if (res.success) {
+      setCodeword(word);
+      toast({
+        title: "Shared Sync Success",
+        description: `Master code updated for all ${authenticatedShop} users.`,
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Sync Error",
+        description: "Failed to update shared codeword.",
+      });
+    }
   };
 
   // Login Screen
@@ -145,7 +164,9 @@ export default function CrypticClearPage() {
                   </div>
                 </CardContent>
                 <CardFooter className="flex flex-col gap-3">
-                  <Button type="submit" className="w-full h-12 text-lg font-bold">Verify Access</Button>
+                  <Button type="submit" disabled={isLoading} className="w-full h-12 text-lg font-bold">
+                    {isLoading ? "Syncing..." : "Verify Access"}
+                  </Button>
                   <Button 
                     type="button" 
                     variant="ghost" 
@@ -186,14 +207,14 @@ export default function CrypticClearPage() {
       <main className="max-w-4xl mx-auto p-6 pb-12">
         <div className="mb-8">
           <h2 className="text-3xl font-black font-headline text-slate-900 tracking-tight">Retail Utilities</h2>
-          <p className="text-slate-500 text-sm mt-1">Secure pricing and cheque tools for {authenticatedShop}.</p>
+          <p className="text-slate-500 text-sm mt-1">Shared pricing and cheque tools for {authenticatedShop}.</p>
         </div>
 
         {!codeword && (
           <Alert className="mb-8 border-primary/30 bg-blue-50">
             <AlertTitle className="text-primary font-bold">Setup Required</AlertTitle>
             <AlertDescription className="text-slate-600">
-              Please set the secret 10-letter codeword for <strong>{authenticatedShop}</strong> in settings to enable price encoding.
+              Set the secret 10-letter codeword for <strong>{authenticatedShop}</strong> to sync it across all users.
             </AlertDescription>
           </Alert>
         )}
