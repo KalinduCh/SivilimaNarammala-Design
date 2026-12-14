@@ -2,7 +2,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import BottomNav from '@/components/bottom-nav';
 import PWARegister from '@/components/pwa-register';
 
 export const metadata: Metadata = {
@@ -44,10 +43,9 @@ export default function RootLayout({
       </head>
       <body className="font-body overflow-x-hidden">
         <PWARegister />
-        <div className="pb-20 sm:pb-0">
+        <div className="min-h-screen">
           {children}
         </div>
-        <BottomNav />
         <Toaster />
       </body>
     </html>
